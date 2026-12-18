@@ -127,3 +127,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 CREATE INDEX IF NOT EXISTS ix_audit_logs_entity ON audit_logs (entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS ix_audit_logs_created_at ON audit_logs (created_at);
+
+CREATE TABLE IF NOT EXISTS agent_drafts (
+    draft_id VARCHAR(64) PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    tool_name VARCHAR(64) NOT NULL,
+    payload JSONB NOT NULL,
+    summary_en TEXT NOT NULL,
+    summary_ta TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS ix_agent_drafts_user_id ON agent_drafts (user_id);

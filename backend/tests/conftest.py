@@ -1,5 +1,6 @@
 """Pytest fixtures for TextileOS Phase 1 API tests."""
 
+import os
 from collections.abc import Generator
 
 import pytest
@@ -8,8 +9,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.database import Base, get_db
-from app.main import create_app
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+
+import app.main as main_module  # noqa: E402
+from app.config import get_settings  # noqa: E402
+from app.database import Base, get_db  # noqa: E402
+
+get_settings.cache_clear()
 
 
 @pytest.fixture()
@@ -25,9 +31,10 @@ def client() -> Generator[TestClient, None, None]:
         autocommit=False,
         expire_on_commit=False,
     )
+    main_module.engine = engine
     Base.metadata.create_all(bind=engine)
 
-    app = create_app()
+    app = main_module.create_app()
 
     def override_get_db() -> Generator[Session, None, None]:
         db = TestingSessionLocal()

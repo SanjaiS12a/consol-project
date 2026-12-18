@@ -14,6 +14,9 @@ venv/
 
 # Node / Flutter / IDE
 node_modules/
+web/dist/
+mobile/.dart_tool/
+mobile/build/
 .vscode/
 .idea/
 .DS_Store
